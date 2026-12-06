@@ -1,0 +1,25 @@
+name: PoC finding 2 - mutable action ref
+
+on:
+  push:
+    branches:
+      - poc/caller-1796598208
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the action through a mutable branch ref
+        uses: luc3nn/sherlock/.github/actions/canary@poc/action-1796598208
+        env:
+          # Fake literals. They occupy the same two env slots that
+          # .github/workflows/update-site-list.yml fills from secrets.* at
+          # lines 38-39, so the read path is observable without touching a
+          # real credential.
+          SSH_DEPLOY_KEY: "FAKE-DEPLOY-KEY-CANARY-5f3a9c1e-donotuse"
+          API_TOKEN_GITHUB: "ghp_FAKECANARY0000000000000000000000000000"
+          GITHUB_TOKEN_PROBE: ${{ secrets.GITHUB_TOKEN != '' }}
