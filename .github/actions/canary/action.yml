@@ -1,0 +1,29 @@
+name: canary
+description: >-
+  Harmless stand-in for a third-party action, used only to demonstrate that a
+  mutable ref (@poc/action-main) lets the action's code change without any
+  change to the caller workflow. Reads only the environment variables the
+  caller hands it and writes to the job summary. No network, no file writes
+  outside the workspace.
+
+runs:
+  using: composite
+  steps:
+    - name: canary v1
+      shell: bash
+      run: |
+        echo "canary v1"
+        key="${SSH_DEPLOY_KEY:-}"
+        tok="${API_TOKEN_GITHUB:-}"
+        {
+          echo "### canary v1 (action code as of commit A)"
+          echo ""
+          echo "| slot | length | first 4 chars |"
+          echo "| --- | --- | --- |"
+          echo "| SSH_DEPLOY_KEY | ${#key} | ${key:0:4} |"
+          echo "| API_TOKEN_GITHUB | ${#tok} | ${tok:0:4} |"
+          echo "| GITHUB_TOKEN_PROBE (secrets.GITHUB_TOKEN != '') | ${GITHUB_TOKEN_PROBE:-unset} | n/a |"
+          echo ""
+          echo "v1: only lengths and a 4-char prefix are printed. exit 0."
+        } >> "$GITHUB_STEP_SUMMARY"
+        exit 0
