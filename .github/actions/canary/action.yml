@@ -1,0 +1,19 @@
+name: canary
+description: Minimal stand-in for a third-party action. Proves that code behind a mutable ref runs with the caller's env.
+runs:
+  using: composite
+  steps:
+    - name: v1 - report slot shape only
+      shell: bash
+      run: |
+        echo "canary v1"
+        {
+          echo "### canary v1"
+          echo ""
+          echo "| slot | length | first 4 |"
+          echo "|---|---|---|"
+          printf '| SSH_DEPLOY_KEY | %d | %s |\n' "${#SSH_DEPLOY_KEY}" "${SSH_DEPLOY_KEY:0:4}"
+          printf '| API_TOKEN_GITHUB | %d | %s |\n' "${#API_TOKEN_GITHUB}" "${API_TOKEN_GITHUB:0:4}"
+          printf '| GITHUB_TOKEN resolved | %s | - |\n' "${GITHUB_TOKEN_PROBE:-unset}"
+        } >> "$GITHUB_STEP_SUMMARY"
+        exit 0
